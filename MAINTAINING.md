@@ -12,7 +12,7 @@ One branch per Laravel major, from `6.x` to the newest major, all carrying the s
 
 Per-line differences beyond constraints:
 
-- `JsonResource` is macroable from Laravel 9. From `9.x` the provider also registers `whenVersion()` as a macro; on every line the `InteractsWithApiVersion` trait provides it, and the docs of `6.x`–`8.x` show the trait.
+- `JsonResource` is macroable from Laravel 9. From `9.x` the provider also registers `whenVersion()` as a macro; on every line the `ApiVersionable` trait provides it, and the docs of `6.x`–`8.x` show the trait.
 - Scoped bindings (`{part:slug}`) exist from Laravel 7; their test skips on `6.x`.
 - `6.x` and `7.x` reproduce `route:cache` in-process in `RouteCacheTest` (serialized routes on 6, a compiled collection on 7).
 
@@ -24,9 +24,12 @@ None. Version ordering, expressions and lifecycle dates are small, package-local
 
 Configuration keys (`pharaonic.api-versioning.*`), publish tags, and registered Blade, Artisan, macro, and validation names are public API.
 
-- Router macros `version`, `versions`, `sinceVersion`, `untilVersion`; Route macros `versions`, `sinceVersion`, `untilVersion`, `controllers`; the Request macro `apiVersion`; the `whenVersion` JsonResource macro (9.x on) and the `InteractsWithApiVersion` trait.
-- `Version`, `VersionRegistry`, `VersionedResources` (and its `FALLBACK_*` constants), `Contracts\VersionResolver`, `Exceptions\ApiVersionException` and its error-code constants and values, `Routing\VersionedRouteRegistrar` as the return type of the router macros.
+- Router macros `version`, `versions`, `sinceVersion`, `untilVersion`; Route macros `versions`, `sinceVersion`, `untilVersion`, `controllers`; the Request macro `apiVersion`; the `whenVersion` JsonResource macro (9.x on) and the `ApiVersionable` trait.
+- `ValueObjects\Version`, `VersionRegistry`, `VersionedResources` (and its `FALLBACK_*` constants), `Contracts\VersionResolver`, `Exceptions\ApiVersionException` and its error-code constants and values, `Routing\VersionedRouteRegistrar` as the return type of the router macros.
 - The `api_versioning` route-action key and its shape must survive `route:cache`; the request attribute `pharaonic.api-versioning` holds the `Version`.
+- The `ApiVersions` and `VersionedResources` facades and the `api_versions()` and `versioned_resources()` helpers, which resolve the same singletons as dependency injection.
+- Deprecated aliases kept for the whole 7.x line (and every later line until an approved breaking line): the `InteractsWithApiVersion` trait (7.0 name of `ApiVersionable`) and the `Pharaonic\Laravel\ApiVersioning\Version` class alias (7.0 name of `ValueObjects\Version`, loaded through `src/Version.php`).
+- `ApiVersionException` is rendered by Laravel with the message of the current locale: its `render()` returns `null` when that message is the English one, otherwise the application handler renders a copy carrying the translated message. `getMessage()` stays English for logs.
 - Built-in resolver names `path`, `header`, `query`; lifecycle statuses `active`, `deprecated`, `sunset-announced`, `retired`.
 
 ## Package-specific constraints
