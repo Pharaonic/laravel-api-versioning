@@ -44,7 +44,10 @@
   "autoload": {
     "psr-4": {
       "Pharaonic\\Laravel\\ApiVersioning\\": "src/"
-    }
+    },
+    "files": [
+      "src/helpers.php"
+    ]
   },
   "autoload-dev": {
     "psr-4": {
