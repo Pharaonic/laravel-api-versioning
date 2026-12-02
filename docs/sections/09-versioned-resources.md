@@ -1,16 +1,16 @@
 ## Versioned Resources
 
-Resources stay Laravel's `JsonResource`. Add the `InteractsWithApiVersion` trait to use `whenVersion()`:
+Resources stay Laravel's `JsonResource`. Add the `ApiVersionable` trait to use `whenVersion()`:
 
 ```php title="app/Http/Resources/UserResource.php"
 namespace App\Http\Resources;
 
 use Illuminate\Http\Resources\Json\JsonResource;
-use Pharaonic\Laravel\ApiVersioning\Concerns\InteractsWithApiVersion;
+use Pharaonic\Laravel\ApiVersioning\Concerns\ApiVersionable;
 
 class UserResource extends JsonResource
 {
-    use InteractsWithApiVersion;
+    use ApiVersionable;
 
     public function toArray($request)
     {
@@ -39,6 +39,10 @@ Nested resources, `when()`, `whenLoaded()`, `mergeWhen()`, collections and pagin
 `JsonResource` is macroable from Laravel 9, and the package also registers `whenVersion()` as a macro there. On this line, use the trait.
 :::
 
+:::warning Renamed trait
+`ApiVersionable` was called `InteractsWithApiVersion` before 8.2.0. The old name still works on every 8.x release and is deprecated; see the [Upgrade Guide](#upgrade-guide).
+:::
+
 ### Resource Classes per Version
 
 For structural changes, map a resource to version-specific classes in a service provider's `boot()` method:
@@ -46,21 +50,27 @@ For structural changes, map a resource to version-specific classes in a service 
 ```php title="app/Providers/AppServiceProvider.php"
 use App\Http\Resources\UserResource;
 use App\Http\Resources\UserV3Resource;
-use Pharaonic\Laravel\ApiVersioning\VersionedResources;
+use Pharaonic\Laravel\ApiVersioning\Facades\VersionedResources;
 
 public function boot()
 {
-    $this->app->make(VersionedResources::class)->register(UserResource::class, [
+    VersionedResources::register(UserResource::class, [
         'v3' => UserV3Resource::class,
     ], 'base');
 }
 ```
+
+The `VersionedResources` facade, the `versioned_resources()` helper and an injected `Pharaonic\Laravel\ApiVersioning\VersionedResources` are the same service, so `versioned_resources()->register(...)` or `$this->app->make(VersionedResources::class)->register(...)` do the same.
 
 The map lives as long as the application, which is the whole worker under Laravel Octane, so register it while the application boots, never during a request. A resource can be registered once; registering it again throws a `LogicException`.
 
 Then build resources through the service:
 
 ```php title="app/Http/Controllers/UserController.php"
+use App\Http\Resources\UserResource;
+use App\Models\User;
+use Pharaonic\Laravel\ApiVersioning\VersionedResources;
+
 public function index(VersionedResources $resources)
 {
     return $resources->collection(UserResource::class, User::paginate());

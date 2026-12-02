@@ -2,6 +2,29 @@
 
 All notable changes to this project are documented here.
 
+## 8.2.0 - Unreleased
+
+### Added
+
+- `ApiVersions` and `VersionedResources` facades and the `api_versions()` and `versioned_resources()` helpers, resolving the same singletons as dependency injection.
+- `Concerns\ApiVersionable`, the canonical name of the trait that adds `whenVersion()` to a resource.
+- `ValueObjects\Version`, the canonical name of `Version`.
+- A complete minimal example, HTTP request and response examples for errors and lifecycle headers, and an upgrade guide in the documentation.
+
+### Changed
+
+- Laravel's own rendering of `ApiVersionException` uses the message of the application locale (`api-versioning::messages`). English responses are unchanged; `getMessage()` and logs stay English; custom exception handlers are not affected.
+- The build workflow runs staged validation, style, analysis, tests, security audit and archive verification with a final quality gate, and pins third-party actions by commit SHA.
+
+### Deprecated
+
+- `Concerns\InteractsWithApiVersion`: use `Concerns\ApiVersionable`. It keeps working on every 8.x release.
+- `Pharaonic\Laravel\ApiVersioning\Version`: use `Pharaonic\Laravel\ApiVersioning\ValueObjects\Version`. It is the same class and keeps working on every 8.x release.
+
+### Fixed
+
+- The `Sunset` example of a `sunset-announced` version in the lifecycle documentation showed another version's date.
+
 ## 8.1.0 - 2026-11-25
 
 ### Added
