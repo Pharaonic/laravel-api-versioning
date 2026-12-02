@@ -4,53 +4,16 @@ declare(strict_types=1);
 
 namespace Pharaonic\Laravel\ApiVersioning;
 
-/**
- * One API version, compared by its position in the configured version list,
- * never by its name.
+use Pharaonic\Laravel\ApiVersioning\ValueObjects\Version;
+
+/*
+ * Pharaonic\Laravel\ApiVersioning\Version is the 8.0 name of
+ * Pharaonic\Laravel\ApiVersioning\ValueObjects\Version. It is the same class
+ * under another name, so type declarations, instanceof checks and existing
+ * imports keep working on every 8.x release.
+ *
+ * @deprecated Since 8.2.0. Import Pharaonic\Laravel\ApiVersioning\ValueObjects\Version instead.
  */
-final class Version
-{
-    /**
-     * @internal Versions come from VersionRegistry::get() or Request::apiVersion().
-     */
-    public function __construct(
-        private string $name,
-        private VersionRegistry $registry,
-    ) {
-    }
-
-    public function name(): string
-    {
-        return $this->name;
-    }
-
-    public function is(Version|string $version): bool
-    {
-        return $this->registry->compare($this, $version) === 0;
-    }
-
-    public function atLeast(Version|string $version): bool
-    {
-        return $this->registry->compare($this, $version) >= 0;
-    }
-
-    public function atMost(Version|string $version): bool
-    {
-        return $this->registry->compare($this, $version) <= 0;
-    }
-
-    public function after(Version|string $version): bool
-    {
-        return $this->registry->compare($this, $version) > 0;
-    }
-
-    public function before(Version|string $version): bool
-    {
-        return $this->registry->compare($this, $version) < 0;
-    }
-
-    public function __toString(): string
-    {
-        return $this->name;
-    }
+if (! class_exists('Pharaonic\Laravel\ApiVersioning\Version', false)) {
+    class_alias(Version::class, 'Pharaonic\Laravel\ApiVersioning\Version');
 }
