@@ -43,7 +43,7 @@ Route::get('reports', 'ReportController@index')->sinceVersion('v2');
 
 ## Documentation
 
-Full documentation: [API Versioning Documentation](https://pharaonic.dev/packages/laravel/api-versioning).
+Full documentation: [Laravel API Versioning Documentation](https://pharaonic.dev/packages/laravel/api-versioning).
 
 ## Support & Security
 

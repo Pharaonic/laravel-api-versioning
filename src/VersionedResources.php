@@ -9,6 +9,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use InvalidArgumentException;
 use LogicException;
 use Pharaonic\Laravel\ApiVersioning\Support\CurrentVersion;
+use Pharaonic\Laravel\ApiVersioning\ValueObjects\Version;
 
 /**
  * Opt-in mapping of a resource class to version-specific resource classes,

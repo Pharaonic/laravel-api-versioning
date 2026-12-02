@@ -2,6 +2,68 @@
 
 A route becomes versioned when it gets a version constraint, either from a group or on the route itself. Versioned routes resolve the request's version before anything else runs; other routes are untouched.
 
+### A Complete Example
+
+One endpoint that exists in every version and answers differently from `v2`:
+
+- ===Configuration
+
+  ```php title="config/pharaonic/api-versioning.php"
+  return [
+      'versions' => ['v1', 'v2', 'v3'],
+      'resolvers' => ['path', 'header'],
+  ];
+  ```
+
+- ===Routes
+
+  ```php title="routes/api.php"
+  use Illuminate\Support\Facades\Route;
+
+  Route::get('greeting', 'GreetingController@show')->sinceVersion('v1');
+  ```
+
+- ===Controller
+
+  ```php title="app/Http/Controllers/GreetingController.php"
+  <?php
+
+  namespace App\Http\Controllers;
+
+  use Illuminate\Http\Request;
+
+  class GreetingController extends Controller
+  {
+      public function show(Request $request)
+      {
+          $version = $request->apiVersion();
+
+          return [
+              'version' => $version->name(),
+              'greeting' => $version->atLeast('v2') ? 'Hello' : 'Hi',
+          ];
+      }
+  }
+  ```
+
+Keys you leave out keep their defaults, so this file works as it is; the file published in [Installation](#installation) holds every key. Then call the endpoint:
+
+```bash title="Terminal" no-line-numbers
+curl https://example.com/api/greeting -H "Accept: application/json" -H "X-API-Version: v1"
+# {"version":"v1","greeting":"Hi"}
+
+curl https://example.com/api/greeting -H "Accept: application/json" -H "X-API-Version: v2"
+# {"version":"v2","greeting":"Hello"}
+
+curl -i https://example.com/api/greeting -H "Accept: application/json"
+# HTTP/1.1 400 Bad Request
+# {"message":"An API version is required."}
+```
+
+The rest of this page and the next ones build on this: constraints decide where a route exists, controllers and resources decide what it returns.
+
+### Constraints
+
 ```php title="routes/api.php"
 Route::get('profile', 'ProfileController@show')->sinceVersion('v1');
 Route::get('reports', 'ReportController@index')->sinceVersion('v2');
