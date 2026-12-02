@@ -11,7 +11,7 @@ use Pharaonic\Laravel\ApiVersioning\Exceptions\ApiVersionException;
 use Pharaonic\Laravel\ApiVersioning\Tests\Fixtures\Controllers\ProfileController;
 use Pharaonic\Laravel\ApiVersioning\Tests\Fixtures\Support\MediaTypeResolver;
 use Pharaonic\Laravel\ApiVersioning\Tests\TestCase;
-use Pharaonic\Laravel\ApiVersioning\Version;
+use Pharaonic\Laravel\ApiVersioning\ValueObjects\Version;
 
 final class VersionResolutionTest extends TestCase
 {

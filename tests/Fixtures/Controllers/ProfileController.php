@@ -6,7 +6,7 @@ namespace Pharaonic\Laravel\ApiVersioning\Tests\Fixtures\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
-use Pharaonic\Laravel\ApiVersioning\Version;
+use Pharaonic\Laravel\ApiVersioning\ValueObjects\Version;
 
 final class ProfileController
 {
