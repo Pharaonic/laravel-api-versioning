@@ -13,7 +13,7 @@ use Pharaonic\Laravel\ApiVersioning\Exceptions\ApiVersionException;
 use Pharaonic\Laravel\ApiVersioning\Resolvers\HeaderVersionResolver;
 use Pharaonic\Laravel\ApiVersioning\Resolvers\PathVersionResolver;
 use Pharaonic\Laravel\ApiVersioning\Resolvers\QueryVersionResolver;
-use Pharaonic\Laravel\ApiVersioning\Version;
+use Pharaonic\Laravel\ApiVersioning\ValueObjects\Version;
 use Pharaonic\Laravel\ApiVersioning\VersionRegistry;
 
 /**
