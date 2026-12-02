@@ -120,7 +120,7 @@ test('excluded closures run no queries', function () {
 
 test('the macro works without the trait where json resource is macroable', function () {
     if (! in_array(Macroable::class, class_uses_recursive(JsonResource::class), true)) {
-        $this->markTestSkipped('JsonResource is macroable from Laravel 9; use the InteractsWithApiVersion trait before.');
+        $this->markTestSkipped('JsonResource is macroable from Laravel 9; use the ApiVersionable trait before.');
     }
 
     Route::get('macro/{widget}', function (Widget $widget) {
