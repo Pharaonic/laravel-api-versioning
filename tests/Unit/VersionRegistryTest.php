@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Pharaonic\Laravel\ApiVersioning\Tests\Unit;
 
 use InvalidArgumentException;
-use Pharaonic\Laravel\ApiVersioning\Version;
+use Pharaonic\Laravel\ApiVersioning\ValueObjects\Version;
 use Pharaonic\Laravel\ApiVersioning\VersionRegistry;
 use PHPUnit\Framework\TestCase;
 

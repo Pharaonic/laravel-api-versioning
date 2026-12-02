@@ -6,7 +6,7 @@ namespace Pharaonic\Laravel\ApiVersioning\Tests\Fixtures\Resources;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 use LogicException;
-use Pharaonic\Laravel\ApiVersioning\Concerns\InteractsWithApiVersion;
+use Pharaonic\Laravel\ApiVersioning\Concerns\ApiVersionable;
 use Pharaonic\Laravel\ApiVersioning\Tests\Fixtures\Models\Widget;
 
 /**
@@ -14,7 +14,7 @@ use Pharaonic\Laravel\ApiVersioning\Tests\Fixtures\Models\Widget;
  */
 class WidgetResource extends JsonResource
 {
-    use InteractsWithApiVersion;
+    use ApiVersionable;
 
     /**
      * @param  \Illuminate\Http\Request  $request

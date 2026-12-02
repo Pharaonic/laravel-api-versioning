@@ -9,6 +9,7 @@ use DateTimeZone;
 use Exception;
 use Illuminate\Contracts\Config\Repository;
 use InvalidArgumentException;
+use Pharaonic\Laravel\ApiVersioning\ValueObjects\Version;
 
 /**
  * The supported API versions in their declared order, the optional default

@@ -132,7 +132,7 @@ final class ResourceTest extends TestCase
     public function test_the_macro_works_without_the_trait_where_json_resource_is_macroable(): void
     {
         if (! in_array(\Illuminate\Support\Traits\Macroable::class, class_uses_recursive(JsonResource::class), true)) {
-            $this->markTestSkipped('JsonResource is macroable from Laravel 9; use the InteractsWithApiVersion trait before.');
+            $this->markTestSkipped('JsonResource is macroable from Laravel 9; use the ApiVersionable trait before.');
         }
 
         Route::get('macro/{widget}', function (Widget $widget) {
