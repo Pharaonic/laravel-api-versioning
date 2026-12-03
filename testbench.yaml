@@ -2,5 +2,10 @@ providers:
   - Pharaonic\Laravel\ApiVersioning\ApiVersioningServiceProvider
   - Pharaonic\Laravel\ApiVersioning\Tests\Fixtures\RouteCacheServiceProvider
 
+# Laravel Boost is a development dependency for BoostDiscoveryTest; its
+# routes must not reach the route:cache comparison.
+dont-discover:
+  - laravel/boost
+
 env:
   APP_URL: http://localhost
