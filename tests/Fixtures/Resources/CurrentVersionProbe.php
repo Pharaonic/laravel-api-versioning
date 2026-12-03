@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Pharaonic\Laravel\ApiVersioning\Tests\Fixtures\Resources;
 
 use Illuminate\Http\Request;
-use Pharaonic\Laravel\ApiVersioning\Version;
+use Pharaonic\Laravel\ApiVersioning\ValueObjects\Version;
 
 /**
  * Reads the version the package stored on the current request.
