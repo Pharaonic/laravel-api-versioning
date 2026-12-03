@@ -7,7 +7,7 @@ namespace Pharaonic\Laravel\ApiVersioning\Support;
 use Illuminate\Container\Container;
 use Illuminate\Http\Resources\MissingValue;
 use InvalidArgumentException;
-use Pharaonic\Laravel\ApiVersioning\Version;
+use Pharaonic\Laravel\ApiVersioning\ValueObjects\Version;
 use Pharaonic\Laravel\ApiVersioning\VersionRegistry;
 
 /**
