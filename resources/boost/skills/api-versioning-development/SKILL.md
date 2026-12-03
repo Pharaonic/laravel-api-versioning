@@ -75,14 +75,14 @@ One Laravel route serves every version. The version's controller gets Laravel's 
 ### Reading the version
 
 ```php
-$version = $request->apiVersion(); // Pharaonic\Laravel\ApiVersioning\Version, or null on routes that are not versioned
+$version = $request->apiVersion(); // Pharaonic\Laravel\ApiVersioning\ValueObjects\Version, or null on routes that are not versioned
 
 $version->name();          // "v2", also (string) $version
 $version->is('v2');
 $version->atLeast('v2');   // also atMost(), after(), before()
 ```
 
-Arguments are names or `Version` objects; unknown names throw `InvalidArgumentException`. `Pharaonic\Laravel\ApiVersioning\VersionRegistry` (from the container) has `all()`, `has()`, `get()`, `default()`, `compare()` and `status()`.
+Arguments are names or `Version` objects; unknown names throw `InvalidArgumentException`. `Pharaonic\Laravel\ApiVersioning\VersionRegistry` (from the container, the `ApiVersions` facade or `api_versions()`) has `all()`, `has()`, `get()`, `default()`, `compare()` and `status()`. The old name `Pharaonic\Laravel\ApiVersioning\Version` is the same class and is deprecated.
 
 ### Resolvers
 
@@ -104,7 +104,7 @@ class AcceptHeaderVersion implements VersionResolver
 
 ### Versioned JSON resources
 
-`$this->whenVersion($expression, $value, $default = null)` is a `JsonResource` macro. Expressions are `v2` or `=v2`, `>=v2`, `>v2`, `<=v2`, `<v2`. When the expression does not match, the field is removed with Laravel's `MissingValue` (never sent as `null`) and a closure value is never called; with a third argument the field gets that default instead. A resource rendered without a request version (console, queue, a route that is not versioned) matches no expression. The `Pharaonic\Laravel\ApiVersioning\Concerns\InteractsWithApiVersion` trait provides the same method and keeps working.
+`$this->whenVersion($expression, $value, $default = null)` is a `JsonResource` macro. Expressions are `v2` or `=v2`, `>=v2`, `>v2`, `<=v2`, `<v2`. When the expression does not match, the field is removed with Laravel's `MissingValue` (never sent as `null`) and a closure value is never called; with a third argument the field gets that default instead. A resource rendered without a request version (console, queue, a route that is not versioned) matches no expression. The `Pharaonic\Laravel\ApiVersioning\Concerns\ApiVersionable` trait provides the same method; its deprecated name `InteractsWithApiVersion` keeps working.
 
 For structural changes, map a resource to classes per version in a service provider's `boot()`, never during a request: the map lasts as long as the application, which is the whole worker under Laravel Octane, and a resource can be registered once.
 
@@ -118,6 +118,8 @@ app(VersionedResources::class)->register(UserResource::class, [
 return app(VersionedResources::class)->make(UserResource::class, $user);
 return app(VersionedResources::class)->collection(UserResource::class, User::paginate());
 ```
+
+The `VersionedResources` facade (`Pharaonic\Laravel\ApiVersioning\Facades\VersionedResources`) and `versioned_resources()` resolve the same singleton.
 
 `resolve(UserResource::class, $version = null)` returns the class. Without a request version it returns the registered class.
 
@@ -135,7 +137,7 @@ return app(VersionedResources::class)->collection(UserResource::class, User::pag
 
 ### Errors
 
-Rejected requests throw `Pharaonic\Laravel\ApiVersioning\Exceptions\ApiVersionException`, an `HttpException` rendered by Laravel's exception handler. `errorCode()` returns `ApiVersionException::MISSING`, `UNKNOWN`, `CONFLICT`, `UNAVAILABLE` or `RETIRED`. Messages never repeat what the client sent. `getMessage()` is English, for logs and Laravel's default rendering; `localizedMessage()` returns the message in the current locale from `api-versioning::messages` (English and Arabic, published with `--tag=api-versioning-translations`). When rendering it yourself, pass `$e->getHeaders()` to keep `Vary` and `Sunset`. Register the renderer where the application configures exceptions: `->withExceptions()` in `bootstrap/app.php` (Laravel 11 and later), or `App\Exceptions\Handler::register()` with `$this->renderable(...)` (Laravel 10):
+Rejected requests throw `Pharaonic\Laravel\ApiVersioning\Exceptions\ApiVersionException`, an `HttpException` rendered by Laravel's exception handler. `errorCode()` returns `ApiVersionException::MISSING`, `UNKNOWN`, `CONFLICT`, `UNAVAILABLE` or `RETIRED`. Messages never repeat what the client sent. `getMessage()` is English, for logs; Laravel's default rendering and `localizedMessage()` use the message in the current locale from `api-versioning::messages` (English and Arabic, published with `--tag=api-versioning-translations`). When rendering it yourself, pass `$e->getHeaders()` to keep `Vary` and `Sunset`. Register the renderer where the application configures exceptions: `->withExceptions()` in `bootstrap/app.php` (Laravel 11 and later), or `App\Exceptions\Handler::register()` with `$this->renderable(...)` (Laravel 10):
 
 ```php
 // bootstrap/app.php
