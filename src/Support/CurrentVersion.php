@@ -6,7 +6,7 @@ namespace Pharaonic\Laravel\ApiVersioning\Support;
 
 use Illuminate\Container\Container;
 use Illuminate\Http\Request;
-use Pharaonic\Laravel\ApiVersioning\Version;
+use Pharaonic\Laravel\ApiVersioning\ValueObjects\Version;
 
 /**
  * The resolved version lives on the request itself, so it can never outlive

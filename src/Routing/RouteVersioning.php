@@ -11,7 +11,7 @@ use Illuminate\Routing\Router;
 use InvalidArgumentException;
 use LogicException;
 use Pharaonic\Laravel\ApiVersioning\Middleware\AddVersionHeaders;
-use Pharaonic\Laravel\ApiVersioning\Version;
+use Pharaonic\Laravel\ApiVersioning\ValueObjects\Version;
 use Pharaonic\Laravel\ApiVersioning\VersionRegistry;
 use ReflectionMethod;
 

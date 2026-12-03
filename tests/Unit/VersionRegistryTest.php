@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Pharaonic\Laravel\ApiVersioning\Version;
+use Pharaonic\Laravel\ApiVersioning\ValueObjects\Version;
 use Pharaonic\Laravel\ApiVersioning\VersionRegistry;
 
 test('it keeps the declared order and compares by it', function () {
