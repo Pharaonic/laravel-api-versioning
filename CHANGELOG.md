@@ -2,6 +2,31 @@
 
 All notable changes to this project are documented here.
 
+## 12.2.0 - Unreleased
+
+### Added
+
+- `ApiVersions` and `VersionedResources` facades and the `api_versions()` and `versioned_resources()` helpers, resolving the same singletons as dependency injection.
+- `Concerns\ApiVersionable`, the canonical name of the trait that adds `whenVersion()` to a resource.
+- `ValueObjects\Version`, the canonical name of `Version`.
+- A complete minimal example, HTTP request and response examples for errors and lifecycle headers, and an upgrade guide in the documentation.
+
+### Changed
+
+- Laravel's own rendering of `ApiVersionException` uses the message of the application locale (`api-versioning::messages`). English responses are unchanged; `getMessage()` and logs stay English; custom exception handlers are not affected.
+- The build workflow runs staged validation, style, analysis, tests, security audit and archive verification with a final quality gate, and pins third-party actions by commit SHA.
+- The Laravel Boost guideline and `api-versioning-development` skill use the new names and describe the facades, helpers and translated rendering. The AI Ready docs say which Boost installs what: Boost 2 installs the guideline and the skill on Laravel 12.41.1+.
+- `laravel/boost` is a development dependency, and a test checks that Boost discovers the package's guideline in an application.
+
+### Deprecated
+
+- `Concerns\InteractsWithApiVersion`: use `Concerns\ApiVersionable`. It keeps working on every 12.x release.
+- `Pharaonic\Laravel\ApiVersioning\Version`: use `Pharaonic\Laravel\ApiVersioning\ValueObjects\Version`. It is the same class and keeps working on every 12.x release.
+
+### Fixed
+
+- The `Sunset` example of a `sunset-announced` version in the lifecycle documentation showed another version's date.
+
 ## 12.1.0 - 2026-11-25
 
 ### Added
