@@ -32,8 +32,8 @@ When the expression does not match, the field is removed with Laravel's `Missing
 
 Nested resources, `when()`, `whenLoaded()`, `mergeWhen()`, collections and paginated collections keep Laravel's behavior and use the same request version.
 
-:::info The InteractsWithApiVersion trait
-The `Pharaonic\Laravel\ApiVersioning\Concerns\InteractsWithApiVersion` trait provides the same `whenVersion()`. Laravel 8 and earlier need it, because `JsonResource` is macroable from Laravel 9; resources that already use it keep working.
+:::info The ApiVersionable trait
+The `Pharaonic\Laravel\ApiVersioning\Concerns\ApiVersionable` trait provides the same `whenVersion()`. Laravel 8 and earlier need it, because `JsonResource` is macroable from Laravel 9; resources that use it keep working. Its name before 11.2.0, `InteractsWithApiVersion`, still works on every 11.x release and is deprecated; see the [Upgrade Guide](#upgrade-guide).
 :::
 
 ### Resource Classes per Version
@@ -43,21 +43,27 @@ For structural changes, map a resource to version-specific classes in a service 
 ```php title="app/Providers/AppServiceProvider.php"
 use App\Http\Resources\UserResource;
 use App\Http\Resources\UserV3Resource;
-use Pharaonic\Laravel\ApiVersioning\VersionedResources;
+use Pharaonic\Laravel\ApiVersioning\Facades\VersionedResources;
 
 public function boot()
 {
-    $this->app->make(VersionedResources::class)->register(UserResource::class, [
+    VersionedResources::register(UserResource::class, [
         'v3' => UserV3Resource::class,
     ], 'base');
 }
 ```
+
+The `VersionedResources` facade, the `versioned_resources()` helper and an injected `Pharaonic\Laravel\ApiVersioning\VersionedResources` are the same service, so `versioned_resources()->register(...)` or `$this->app->make(VersionedResources::class)->register(...)` do the same.
 
 The map lives as long as the application, which is the whole worker under Laravel Octane, so register it while the application boots, never during a request. A resource can be registered once; registering it again throws a `LogicException`.
 
 Then build resources through the service:
 
 ```php title="app/Http/Controllers/UserController.php"
+use App\Http\Resources\UserResource;
+use App\Models\User;
+use Pharaonic\Laravel\ApiVersioning\VersionedResources;
+
 public function index(VersionedResources $resources)
 {
     return $resources->collection(UserResource::class, User::paginate());
