@@ -5,16 +5,18 @@ declare(strict_types=1);
 namespace Pharaonic\Laravel\ApiVersioning\Exceptions;
 
 use Illuminate\Container\Container;
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Translation\Translator;
+use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
  * A request rejected because of its API version. Laravel renders it like any
- * HTTP exception; an application that needs its own error format catches it
- * and reads errorCode(). Messages never repeat the version the client sent.
- * getMessage() stays in English for logs and Laravel's own rendering;
+ * HTTP exception, with the message in the current locale; an application that
+ * needs its own error format catches it and reads errorCode(). Messages never
+ * repeat the version the client sent. getMessage() stays in English for logs;
  * localizedMessage() is the message in the current locale, from the
- * api-versioning::messages translations, for the application's error format.
+ * api-versioning::messages translations.
  */
 final class ApiVersionException extends HttpException
 {
@@ -52,6 +54,9 @@ final class ApiVersionException extends HttpException
 
     private string $errorCode;
 
+    /** Set on the copy render() hands back to the handler, so it renders natively. */
+    private bool $localized = false;
+
     /**
      * @param  array<string, string>  $headers
      */
@@ -86,5 +91,49 @@ final class ApiVersionException extends HttpException
         $value = $translator instanceof Translator ? $translator->get($line) : null;
 
         return is_string($value) && $value !== $line ? $value : $this->getMessage();
+    }
+
+    /**
+     * Laravel's own rendering with the message in the current locale. Laravel
+     * calls this before rendering an HTTP exception; returning null keeps its
+     * default rendering. When the current locale's line is the English
+     * message, nothing changes; otherwise the application's exception handler
+     * renders a copy that carries the translated message, so its format,
+     * status and headers stay Laravel's (a debug trace starts at the copy). Reporting is untouched
+     * and logs keep the English message.
+     *
+     * @internal Called by Laravel's exception handler.
+     */
+    public function render(Request $request): mixed
+    {
+        if ($this->localized) {
+            return null;
+        }
+
+        $message = $this->localizedMessage();
+
+        if ($message === $this->getMessage()) {
+            return null;
+        }
+
+        $container = Container::getInstance();
+
+        if (! $container->bound(ExceptionHandler::class)) {
+            return null;
+        }
+
+        // Exceptions cannot be cloned; the copy keeps the status, code, headers and origin.
+        /** @var array<string, string> $headers set through the constructor */
+        $headers = $this->getHeaders();
+        $copy = new self($this->getStatusCode(), $this->errorCode, $headers);
+        $copy->message = $message;
+        $copy->file = $this->getFile();
+        $copy->line = $this->getLine();
+        $copy->localized = true;
+
+        /** @var ExceptionHandler $handler */
+        $handler = $container->make(ExceptionHandler::class);
+
+        return $handler->render($request, $copy);
     }
 }
