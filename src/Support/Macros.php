@@ -14,7 +14,7 @@ use Illuminate\Support\Traits\Macroable;
 use LogicException;
 use Pharaonic\Laravel\ApiVersioning\Routing\RouteVersioning;
 use Pharaonic\Laravel\ApiVersioning\Routing\VersionedRouteRegistrar;
-use Pharaonic\Laravel\ApiVersioning\Version;
+use Pharaonic\Laravel\ApiVersioning\ValueObjects\Version;
 use Pharaonic\Laravel\ApiVersioning\VersionRegistry;
 use ReflectionFunction;
 use ReflectionProperty;
@@ -88,7 +88,7 @@ final class Macros
         });
 
         // JsonResource is macroable from Laravel 9; on earlier versions the
-        // InteractsWithApiVersion trait provides the same method.
+        // ApiVersionable trait provides the same method.
         self::resource('whenVersion', function (string $expression, mixed $value, mixed $default = null): mixed {
             return VersionExpression::when($expression, $value, $default, func_num_args() >= 3);
         });
