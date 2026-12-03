@@ -41,6 +41,8 @@
 
 ### Version
 
+`Pharaonic\Laravel\ApiVersioning\ValueObjects\Version`, immutable. Its 11.0 name `Pharaonic\Laravel\ApiVersioning\Version` is the same class and is deprecated.
+
 | Method | Description | Returns |
 | --- | --- | --- |
 | `name()` | The version name; also `(string) $version` | `string` |
@@ -52,7 +54,7 @@ Arguments are a version name or a `Version`; unknown names throw `InvalidArgumen
 
 ### VersionRegistry
 
-Resolve it from the container.
+Inject `Pharaonic\Laravel\ApiVersioning\VersionRegistry`, or use the `ApiVersions` facade or the `api_versions()` helper: all three are the same singleton.
 
 | Method | Description | Returns |
 | --- | --- | --- |
@@ -65,6 +67,8 @@ Resolve it from the container.
 
 ### VersionedResources
 
+Inject `Pharaonic\Laravel\ApiVersioning\VersionedResources`, or use the `VersionedResources` facade or the `versioned_resources()` helper: all three are the same singleton.
+
 | Method | Description | Returns |
 | --- | --- | --- |
 | `register(string $resource, array $versions, ?string $fallback = null)` | Map a resource to classes per version | `void` |
@@ -72,10 +76,20 @@ Resolve it from the container.
 | `make(string $resource, mixed $value)` | A resource of the resolved class | `JsonResource` |
 | `collection(string $resource, mixed $value)` | Laravel's collection of the resolved class | `AnonymousResourceCollection` |
 
+### Facades and Helpers
+
+| Facade | Helper | Service |
+| --- | --- | --- |
+| `Pharaonic\Laravel\ApiVersioning\Facades\ApiVersions` | `api_versions()` | `VersionRegistry` |
+| `Pharaonic\Laravel\ApiVersioning\Facades\VersionedResources` | `versioned_resources()` | `VersionedResources` |
+
 ### Other
 
 | Name | Description |
 | --- | --- |
-| `Concerns\InteractsWithApiVersion` | Trait providing the same `whenVersion()`, for resources written for Laravel 8 and earlier |
+| `Concerns\ApiVersionable` | Trait providing the same `whenVersion()`, for resources written for Laravel 8 and earlier |
+| `Concerns\InteractsWithApiVersion` | Deprecated 11.0 name of `ApiVersionable` |
 | `Contracts\VersionResolver` | `resolve(Request $request): ?string` for custom resolvers |
-| `Exceptions\ApiVersionException` | `errorCode()`, `localizedMessage()` plus the `MISSING`, `UNKNOWN`, `CONFLICT`, `UNAVAILABLE` and `RETIRED` constants |
+| `Exceptions\ApiVersionException` | `errorCode()`, `localizedMessage()`, `getStatusCode()`, `getHeaders()` plus the `MISSING`, `UNKNOWN`, `CONFLICT`, `UNAVAILABLE` and `RETIRED` constants; Laravel renders it with the translated message |
+
+Classes marked `@internal` (under `Support`, `Routing`, `Middleware`) and `ApiVersionException::render()`, which Laravel's exception handler calls, are not part of the public API.
