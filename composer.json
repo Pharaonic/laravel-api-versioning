@@ -35,16 +35,20 @@
     "illuminate/support": "^10.0"
   },
   "require-dev": {
+    "laravel/boost": "^1.0.2",
     "laravel/pint": "^1.20",
     "orchestra/testbench": "^8.15",
     "pestphp/pest": "^1.23",
-    "phpstan/phpstan": "^2.1",
+    "phpstan/phpstan": "^2.1.1",
     "phpunit/phpunit": "^9.6.33"
   },
   "autoload": {
     "psr-4": {
       "Pharaonic\\Laravel\\ApiVersioning\\": "src/"
-    }
+    },
+    "files": [
+      "src/helpers.php"
+    ]
   },
   "autoload-dev": {
     "psr-4": {
